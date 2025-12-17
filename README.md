@@ -86,33 +86,39 @@ All `/todos` endpoints require `Authorization: Bearer <token>` header.
 
 ---
 
-## Build Guide (180 minutes)
+## Reference Guide
 
-## Time Breakdown
+This is a **reference guide** for common patterns - not a step-by-step tutorial. In a real timed assessment:
 
-| Phase | Time | What to build |
-|-------|------|---------------|
-| 1. Setup | 20m | Next.js, Tailwind, shadcn |
-| 2. Database | 20m | Drizzle schema, push |
-| 3. Auth | 25m | NextAuth + GitHub OAuth |
-| 4. API | 25m | tRPC server + client |
-| 5. UI | 40m | Components + pages |
-| 6. Wire up | 20m | Connect everything |
-| 7. Buffer | 30m | Debug, polish |
-| **Total** | **180m** | |
+1. **You won't know the requirements until the timer starts**
+2. **Adapt these patterns to whatever you're asked to build**
+3. **Use this as a cheat sheet for syntax/setup you'd otherwise Google**
+
+### Typical Time Allocation (3 hour assessment)
+
+| Phase | Time | Notes |
+|-------|------|-------|
+| Read requirements + plan | 10-15m | Don't skip this |
+| Project setup | 15-20m | Next.js, deps, shadcn |
+| Database schema | 15-20m | Based on requirements |
+| Auth (if needed) | 20-25m | Often optional |
+| Core API/logic | 30-40m | The main feature |
+| UI components | 40-50m | Keep it simple |
+| Integration + debug | 20-30m | Wire everything up |
+| Buffer | 15-20m | Things always go wrong |
 
 ---
 
-## Phase 1: Setup (20 min)
+## Setup Reference
 
-### 1.1 Create Next.js app
+### Create Next.js app
 ```bash
 npx create-next-app@latest todo-app
 # Select: TypeScript, Tailwind, App Router, src/ directory
 cd todo-app
 ```
 
-### 1.2 Install dependencies
+### Install dependencies
 ```bash
 # Database
 npm install drizzle-orm @libsql/client
@@ -129,13 +135,13 @@ npx shadcn@latest init -d
 npx shadcn@latest add button input card checkbox sonner -y
 ```
 
-### 1.3 Move shadcn to src (if needed)
+### Move shadcn to src (if needed)
 ```bash
 mv components src/
 mv lib src/
 ```
 
-### 1.4 Fix tsconfig paths
+### Fix tsconfig paths
 ```json
 {
   "compilerOptions": {
@@ -148,9 +154,9 @@ mv lib src/
 
 ---
 
-## Phase 2: Database (20 min)
+## Database Reference
 
-### 2.1 Create schema
+### Create schema
 ```typescript
 // src/lib/schema.ts
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
@@ -192,7 +198,7 @@ export const todos = sqliteTable("todos", {
 });
 ```
 
-### 2.2 Create db client
+### Create db client
 ```typescript
 // src/lib/db.ts
 import { drizzle } from "drizzle-orm/libsql";
@@ -207,7 +213,7 @@ const client = createClient({
 export const db = drizzle(client, { schema });
 ```
 
-### 2.3 Create drizzle config
+### Create drizzle config
 ```typescript
 // drizzle.config.ts
 import { config } from "dotenv";
@@ -225,7 +231,7 @@ export default defineConfig({
 });
 ```
 
-### 2.4 Add .env
+### Add .env
 ```env
 DATABASE_URL=libsql://your-db.turso.io
 DATABASE_AUTH_TOKEN=your-token
@@ -234,16 +240,16 @@ AUTH_GITHUB_ID=your-github-client-id
 AUTH_GITHUB_SECRET=your-github-client-secret
 ```
 
-### 2.5 Push schema
+### Push schema
 ```bash
 npx drizzle-kit push
 ```
 
 ---
 
-## Phase 3: Auth (25 min)
+## Auth Reference
 
-### 3.1 Create auth config
+### Create auth config
 ```typescript
 // src/lib/auth.ts
 import NextAuth from "next-auth";
@@ -264,7 +270,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 });
 ```
 
-### 3.2 Create auth route
+### Create auth route
 ```typescript
 // src/app/api/auth/[...nextauth]/route.ts
 import { handlers } from "@/lib/auth";
@@ -273,9 +279,9 @@ export const { GET, POST } = handlers;
 
 ---
 
-## Phase 4: API (25 min)
+## API Reference (tRPC)
 
-### 4.1 Create tRPC server
+### Create tRPC server
 ```typescript
 // src/lib/trpc.ts
 import { initTRPC, TRPCError } from "@trpc/server";
@@ -302,7 +308,7 @@ export const publicProcedure = t.procedure;
 export const protectedProcedure = t.procedure.use(isAuthed);
 ```
 
-### 4.2 Create todo router
+### Create todo router
 ```typescript
 // src/lib/routers/todo.ts
 import { eq, and } from "drizzle-orm";
@@ -338,7 +344,7 @@ export const todoRouter = router({
 });
 ```
 
-### 4.3 Create app router
+### Create app router
 ```typescript
 // src/lib/routers/index.ts
 import { router } from "../trpc";
@@ -348,7 +354,7 @@ export const appRouter = router({ todo: todoRouter });
 export type AppRouter = typeof appRouter;
 ```
 
-### 4.4 Create API route
+### Create API route
 ```typescript
 // src/app/api/trpc/[trpc]/route.ts
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
@@ -366,7 +372,7 @@ const handler = (req: Request) =>
 export { handler as GET, handler as POST };
 ```
 
-### 4.5 Create tRPC client
+### Create tRPC client
 ```typescript
 // src/lib/trpc-client.tsx
 "use client";
@@ -398,9 +404,9 @@ export function TRPCProvider({ children }: { children: ReactNode }) {
 
 ---
 
-## Phase 5: UI (40 min)
+## UI Reference
 
-### 5.1 Create hook
+### Create hook
 ```typescript
 // src/hooks/use-todos.ts
 import { trpc } from "@/lib/trpc-client";
@@ -424,7 +430,7 @@ export function useTodos() {
 }
 ```
 
-### 5.2 Create components
+### Create components
 ```typescript
 // src/components/todos/TodoApp.tsx
 "use client";
@@ -493,9 +499,9 @@ export function TodoApp() {
 
 ---
 
-## Phase 6: Pages (20 min)
+## Pages Reference
 
-### 6.1 Root layout (add Toaster)
+### Root layout (add Toaster)
 ```typescript
 // src/app/layout.tsx
 import { Toaster } from "@/components/ui/sonner";
@@ -513,7 +519,7 @@ export default function RootLayout({ children }) {
 }
 ```
 
-### 6.2 Login page
+### Login page
 ```typescript
 // src/app/(public)/login/page.tsx
 import { redirect } from "next/navigation";
@@ -537,7 +543,7 @@ export default async function LoginPage() {
 }
 ```
 
-### 6.3 Protected layout
+### Protected layout
 ```typescript
 // src/app/(protected)/layout.tsx
 import { redirect } from "next/navigation";
@@ -566,7 +572,7 @@ export default async function ProtectedLayout({ children }) {
 }
 ```
 
-### 6.4 Dashboard page
+### Dashboard page
 ```typescript
 // src/app/(protected)/dashboard/page.tsx
 import { TodoApp } from "@/components/todos/TodoApp";
@@ -576,7 +582,7 @@ export default function DashboardPage() {
 }
 ```
 
-### 6.5 Home redirect
+### Home redirect
 ```typescript
 // src/app/page.tsx
 import { redirect } from "next/navigation";
